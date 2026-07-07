@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIP — Meeting Intelligence Platform</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0a0a0f;
+    --bg-card: #14141e;
+    --brand: #6366f1;
+    --accent: #a855f7;
+    --text: #e2e8f0;
+    --text-dim: #64748b;
+    --radius: 16px;
+  }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  .deck { width: 100vw; height: 100vh; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 60px 80px;
+    opacity: 0; transform: translateX(60px);
+    transition: opacity 0.5s, transform 0.5s;
+    pointer-events: none;
+  }
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+
+  .slide-num {
+    position: absolute; bottom: 30px; right: 40px;
+    font-size: 13px; color: var(--text-dim);
+    font-weight: 500;
+  }
+  .slide-tag {
+    position: absolute; top: 30px; left: 40px;
+    font-size: 12px; color: var(--brand); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 2px;
+  }
+
+  h1 { font-size: 56px; font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+  h2 { font-size: 40px; font-weight: 700; margin-bottom: 16px; }
+  h3 { font-size: 24px; font-weight: 600; margin-bottom: 12px; }
+  p { font-size: 20px; line-height: 1.6; color: var(--text-dim); max-width: 800px; }
+  .accent { background: linear-gradient(135deg, var(--brand), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 1100px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; max-width: 1100px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; max-width: 1200px; }
+
+  .card {
+    background: var(--bg-card); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius); padding: 32px;
+  }
+  .card-icon { font-size: 36px; margin-bottom: 16px; }
+  .card h3 { font-size: 20px; margin-bottom: 8px; color: #fff; }
+  .card p { font-size: 16px; line-height: 1.5; }
+
+  .badge {
+    display: inline-block; padding: 6px 16px;
+    border-radius: 100px; font-size: 13px; font-weight: 600;
+    background: rgba(99,102,241,0.15); color: var(--brand);
+    margin-bottom: 24px;
+  }
+
+  .stat { text-align: center; }
+  .stat-num { font-size: 64px; font-weight: 800; background: linear-gradient(135deg, var(--brand), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .stat-label { font-size: 16px; color: var(--text-dim); margin-top: 8px; }
+
+  .nav-btns { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 100; }
+  .nav-btns button {
+    background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text); padding: 10px 20px; border-radius: 10px;
+    cursor: pointer; font-size: 14px; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .nav-btns button:hover { background: var(--brand); border-color: var(--brand); }
+
+  .feature-list { list-style: none; padding: 0; }
+  .feature-list li {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 18px; color: var(--text);
+  }
+  .feature-list li::before { content: "✦"; color: var(--brand); font-size: 20px; flex-shrink: 0; }
+
+  .demo-mockup {
+    background: var(--bg-card); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 20px; width: 100%;
+  }
+  .demo-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .demo-row:last-child { border-bottom: none; }
+  .demo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); flex-shrink: 0; }
+  .demo-text { font-size: 14px; color: var(--text-dim); }
+  .demo-tag { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: rgba(99,102,241,0.15); color: var(--brand); }
+
+  .pricing-card {
+    background: var(--bg-card); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius); padding: 36px; text-align: center;
+  }
+  .pricing-card.featured { border-color: var(--brand); box-shadow: 0 0 40px rgba(99,102,241,0.15); }
+  .pricing-price { font-size: 48px; font-weight: 800; margin: 16px 0; }
+  .pricing-price span { font-size: 16px; color: var(--text-dim); font-weight: 400; }
+  .pricing-features { list-style: none; padding: 0; margin: 20px 0; text-align: left; }
+  .pricing-features li { padding: 8px 0; font-size: 15px; color: var(--text-dim); display: flex; gap: 8px; }
+  .pricing-features li::before { content: "✓"; color: #22c55e; font-weight: 700; }
+
+  .cta-btn {
+    display: inline-block; margin-top: 30px;
+    padding: 16px 40px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand), var(--accent));
+    color: #fff; font-size: 18px; font-weight: 600;
+    text-decoration: none; cursor: pointer; border: none;
+  }
+
+  .logo-mark {
+    width: 80px; height: 80px; border-radius: 20px;
+    background: linear-gradient(135deg, var(--brand), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; font-weight: 800; color: #fff;
+    margin-bottom: 30px;
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- Slide 1: Hero -->
+<div class="slide active" id="s1">
+  <div class="slide-tag">Meeting Intelligence Platform</div>
+  <div class="logo-mark">M</div>
+  <h1>Trasforma ogni riunione<br>in <span class="accent">intelligenza aziendale</span></h1>
+  <p style="text-align:center; margin-top:16px;">Trascrizione AI in tempo reale, analisi automatica, memoria semantica<br>e consigli live — il tutto in una piattaforma sicura e confidenziale.</p>
+  <div class="slide-num">01 / 10</div>
+</div>
+
+<!-- Slide 2: Problem -->
+<div class="slide" id="s2">
+  <div class="slide-tag">Il Problema</div>
+  <h2>Ogni giorno, <span class="accent">milioni di riunioni</span></h2>
+  <p style="text-align:center; margin-bottom:40px;">Quante informazioni preziose vanno perse?</p>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-icon">🔇</div>
+      <h3>Informazioni perse</h3>
+      <p>Il 70% delle decisioni prese in riunione non viene documentato. Nessuno ricorda tutto.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⏰</div>
+      <h3>Tempo sprecato</h3>
+      <p>Manager spendono 4+ ore/settimana in report manuali e sintesi di riunioni.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔒</div>
+      <h3>Sicurezza insufficiente</h3>
+      <p>RIunioni riservate senza protezione. Dati sensibili esposti a rischio.</p>
+    </div>
+  </div>
+  <div class="slide-num">02 / 10</div>
+</div>
+
+<!-- Slide 3: Solution -->
+<div class="slide" id="s3">
+  <div class="slide-tag">La Soluzione</div>
+  <h2><span class="accent">MIP</span> — Meeting Intelligence Platform</h2>
+  <p style="text-align:center; margin-bottom:40px;">Un assistente AI completo per ogni fase della riunione</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3>🎙️ Cattura</h3>
+      <p>Registrazione audio da desktop o telefono. Trascrizione Whisper AI in tempo reale con diarizzazione speaker automatica.</p>
+    </div>
+    <div class="card">
+      <h3>🧠 Analizza</h3>
+      <p>Sintesi automatica, estrazione task, azioni e decisioni. Insight AI con GPT-4o per ogni riunione.</p>
+    </div>
+    <div class="card">
+      <h3>💡 Consiglia</h3>
+      <p>Co-pilota AI live che suggerisce talking points, avvisa di watch-out e fornisce consigli in tempo reale.</p>
+    </div>
+    <div class="card">
+      <h3>🔐 Protegge</h3>
+      <p>Riunioni riservate con crittografia envelope. Passphrase di 5 parole per sbloccare i contenuti.</p>
+    </div>
+  </div>
+  <div class="slide-num">03 / 10</div>
+</div>
+
+<!-- Slide 4: Key Features -->
+<div class="slide" id="s4">
+  <div class="slide-tag">Funzionalità</div>
+  <h2>Funzionalità <span class="accent">chiave</span></h2>
+  <div class="grid-2" style="margin-top:30px;">
+    <ul class="feature-list">
+      <li>Trascrizione real-time multi-lingua (Whisper API + locale)</li>
+      <li>Diarizzazione speaker con voiceprint AI</li>
+      <li>Sintesi e riassunti automatici con GPT-4o</li>
+      <li>Estrazione task, assignee e deadline</li>
+      <li>Memoria semantica cross-riunione (pgvector)</li>
+    </ul>
+    <ul class="feature-list">
+      <li>Co-pilota AI live con consigli contestuali</li>
+      <li>Riunioni riservate con crittografia envelope</li>
+      <li>Archiviazione per azienda, reparto, referente</li>
+      <li>Integrazione email (Gmail, Outlook)</li>
+      <li>Dashboard analytics e insights</li>
+    </ul>
+  </div>
+  <div class="slide-num">04 / 10</div>
+</div>
+
+<!-- Slide 5: Live AI Co-pilot -->
+<div class="slide" id="s5">
+  <div class="slide-tag">AI Co-pilot Live</div>
+  <h2>Consigli <span class="accent">in tempo reale</span></h2>
+  <p style="text-align:center; margin-bottom:30px;">Mentre parli, l'AI ascolta, ricorda e suggerisce</p>
+  <div class="grid-2" style="max-width:1000px;">
+    <div class="demo-mockup">
+      <div style="font-size:14px; color:var(--text-dim); margin-bottom:12px;">📋 Live Transcript</div>
+      <div class="demo-row"><div class="demo-dot"></div><div class="demo-text">"Il budget Q3 è confermato a 2M€"</div></div>
+      <div class="demo-row"><div class="demo-dot"></div><div class="demo-text">"Dobbiamo ridurre i costi del 15%"</div></div>
+      <div class="demo-row"><div class="demo-dot"></div><div class="demo-text">"La deadline è fine settembre"</div></div>
+    </div>
+    <div class="demo-mockup" style="border-color:var(--brand);">
+      <div style="font-size:14px; color:var(--brand); margin-bottom:12px;">💡 AI Co-pilot</div>
+      <div class="demo-row"><span class="demo-tag">HIGH</span><div class="demo-text">Chiedi chiarimenti sul 15% — quali voci tagliare?</div></div>
+      <div class="demo-row"><span class="demo-tag">MED</span><div class="demo-text">Talking point: allinea con roadmap Q3</div></div>
+      <div class="demo-row"><span class="demo-tag">WATCH</span><div class="demo-text">Settembre è ambizioso — proponi milestone intermedie</div></div>
+    </div>
+  </div>
+  <div class="slide-num">05 / 10</div>
+</div>
+
+<!-- Slide 6: Confidential Meetings -->
+<div class="slide" id="s6">
+  <div class="slide-tag">Sicurezza</div>
+  <h2>Riunioni <span class="accent">riservate</span></h2>
+  <p style="text-align:center; margin-bottom:40px;">Crittografia end-to-end con passphrase di 5 parole</p>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-icon">🔐</div>
+      <h3>Envelope Encryption</h3>
+      <p>Ogni riunione ha una chiave DEK unica, avvolta con passphrase utente e master key server.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎤</div>
+      <h3>Passphrase vocale</h3>
+      <p>5 parole, inseribili via voce o testo. Normalizzazione accent-stripping per compatibilità.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <h3>Zero knowledge</h3>
+      <p>Transcript e insights crittografati at-rest. Senza passphrase, i dati sono illeggibili.</p>
+    </div>
+  </div>
+  <div class="slide-num">06 / 10</div>
+</div>
+
+<!-- Slide 7: Memory & Recall -->
+<div class="slide" id="s7">
+  <div class="slide-tag">Memoria Semantica</div>
+  <h2>La piattaforma <span class="accent">ricorda</span></h2>
+  <p style="text-align:center; margin-bottom:40px;">Ogni riunione arricchisce la conoscenza aziendale</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3>🧠 Memoria cross-riunione</h3>
+      <p>Decisioni, fatti, preferenze e impegni vengono memorizzati con embedding semantici (pgvector). La piattaforma collega automaticamente contesti relevanti.</p>
+    </div>
+    <div class="card">
+      <h3>🎯 Recall intelligente</h3>
+      <p>Cerca nella memoria per azienda, reparto o referente. Il co-pilota usa la memoria per fornire consigli contestualizzati basati sulla storia.</p>
+    </div>
+  </div>
+  <div class="slide-num">07 / 10</div>
+</div>
+
+<!-- Slide 8: Stats -->
+<div class="slide" id="s8">
+  <div class="slide-tag">Impatto</div>
+  <h2>Il <span class="accent">ritorno</span> dell'investimento</h2>
+  <div class="grid-4" style="margin-top:40px;">
+    <div class="stat">
+      <div class="stat-num">70%</div>
+      <div class="stat-label">Riduzione tempo report</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Decisioni documentate</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">4h+</div>
+      <div class="stat-label">Risparmio settimanale per manager</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">256bit</div>
+      <div class="stat-label">Crittografia riunioni riservate</div>
+    </div>
+  </div>
+  <div class="slide-num">08 / 10</div>
+</div>
+
+<!-- Slide 9: Pricing -->
+<div class="slide" id="s9">
+  <div class="slide-tag">Piani</div>
+  <h2>Piani <span class="accent">tariffari</span></h2>
+  <div class="grid-3" style="margin-top:30px;">
+    <div class="pricing-card">
+      <h3>Starter</h3>
+      <div class="pricing-price">29€<span>/mese</span></div>
+      <ul class="pricing-features">
+        <li>10 riunioni/mese</li>
+        <li>Trascrizione AI</li>
+        <li>Sintesi automatica</li>
+        <li>Archiviazione base</li>
+      </ul>
+    </div>
+    <div class="pricing-card featured">
+      <h3>Professional</h3>
+      <div class="pricing-price">89€<span>/mese</span></div>
+      <ul class="pricing-features">
+        <li>Riunioni illimitate</li>
+        <li>Co-pilota AI live</li>
+        <li>Memoria semantica</li>
+        <li>Riunioni riservate</li>
+        <li>Integrazione email</li>
+      </ul>
+    </div>
+    <div class="pricing-card">
+      <h3>Enterprise</h3>
+      <div class="pricing-price">Custom</div>
+      <ul class="pricing-features">
+        <li>Multi-tenant</li>
+        <li>SSO + RBAC</li>
+        <li>On-premise disponibile</li>
+        <li>SLA 99.9%</li>
+        <li>Supporto dedicato</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-num">09 / 10</div>
+</div>
+
+<!-- Slide 10: CTA -->
+<div class="slide" id="s10">
+  <div class="slide-tag">Iniziamo</div>
+  <div class="logo-mark">M</div>
+  <h1>Pronti a <span class="accent">iniziare?</span></h1>
+  <p style="text-align:center; margin-top:16px;">Trasforma le tue riunioni in vantaggio competitivo.<br>Attivazione in 24 ore, demo personalizzata disponibile.</p>
+  <div style="display:flex; gap:30px; margin-top:20px; font-size:16px; color:var(--text-dim);">
+    <span>📧 sales@mip.ai</span>
+    <span>🌐 www.mip.ai</span>
+    <span>📞 +39 02 0000 0000</span>
+  </div>
+  <button class="cta-btn" onclick="window.location.href='mailto:sales@mip.ai'">Prenota una demo</button>
+  <div class="slide-num">10 / 10</div>
+</div>
+
+</div>
+
+<div class="nav-btns">
+  <button onclick="prev()">← Indietro</button>
+  <button onclick="next()">Avanti →</button>
+</div>
+
+<script>
+  let current = 1;
+  const total = 10;
+  function show(n) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.getElementById('s' + n).classList.add('active');
+  }
+  function next() { current = Math.min(current + 1, total); show(current); }
+  function prev() { current = Math.max(current - 1, 1); show(current); }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+</script>
+</body>
+</html>

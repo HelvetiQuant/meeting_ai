@@ -1,0 +1,170 @@
+x-common-env: &common-env
+  env_file: ./backend/.env
+  environment:
+    - PYTHONPATH=/app
+
+services:
+  # ── API Gateway ─────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: api
+    command: >
+      sh -c "python -m mip.core.init_local_db && python seed_demo.py && uvicorn mip.app:app --host 0.0.0.0 --port 8000 --workers 2"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - audio_uploads:/tmp/mip/uploads
+    <<: *common-env
+    depends_on:
+      redis:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # ── Celery Worker (AI queue) ─────────────────────────────────────────────────
+  worker-ai:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: worker
+    command: celery -A mip.workers.celery_app worker -Q ai -c 2 --loglevel=info
+    volumes:
+      - ./backend:/app
+      - audio_uploads:/tmp/mip/uploads
+    <<: *common-env
+    depends_on:
+      - redis
+      - api
+    restart: unless-stopped
+
+  # ── Celery Worker (email + integrations queue) ───────────────────────────────
+  worker-integrations:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: worker
+    command: celery -A mip.workers.celery_app worker -Q email,integrations -c 4 --loglevel=info
+    volumes:
+      - ./backend:/app
+    <<: *common-env
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  # ── Celery Beat (scheduled tasks) ───────────────────────────────────────────
+  celery-beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: worker
+    command: celery -A mip.workers.celery_app beat --loglevel=info
+    volumes:
+      - ./backend:/app
+    <<: *common-env
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  # ── Frontend (Electron + React 19 + Vite) ────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # ── Redis (event bus + cache + Celery broker) ────────────────────────────────
+  redis:
+    image: redis:7.2-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Neo4j (knowledge graph) ──────────────────────────────────────────────────
+  neo4j:
+    image: neo4j:5.19-community
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/mip_neo4j_secret
+      NEO4J_PLUGINS: '["apoc"]'
+      NEO4J_dbms_security_procedures_unrestricted: apoc.*
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD", "wget", "-O", "-", "http://localhost:7474"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Prometheus ────────────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    restart: unless-stopped
+
+  # ── Grafana ───────────────────────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:10.4.2
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: mip_grafana
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  # ── Flower (Celery monitoring) ────────────────────────────────────────────────
+  flower:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: worker
+    command: celery -A mip.workers.celery_app flower --port=5555
+    ports:
+      - "5555:5555"
+    <<: *common-env
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  neo4j_data:
+  neo4j_logs:
+  prometheus_data:
+  grafana_data:
+  audio_uploads:

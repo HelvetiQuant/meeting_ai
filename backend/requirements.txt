@@ -1,0 +1,78 @@
+# Core
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+pydantic==2.7.1
+pydantic-settings==2.3.0
+python-multipart==0.0.9
+httpx==0.27.0
+
+# Database
+sqlalchemy==2.0.30
+alembic==1.13.1
+asyncpg==0.29.0
+psycopg2-binary==2.9.9
+pgvector==0.2.5
+aiosqlite==0.20.0
+supabase==2.4.3
+
+# Redis / Celery
+redis==5.0.4
+celery==5.4.0
+kombu==5.3.7
+
+# Auth / Security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+cryptography==42.0.7
+
+# AI / ML
+openai==1.30.5
+numpy==1.26.4
+scipy==1.13.0
+faiss-cpu==1.8.0
+torch==2.3.0
+torchaudio==2.3.0
+speechbrain==1.0.0
+pyannote.audio==3.1.1
+openai-whisper==20231117
+transformers==4.41.2
+
+# Graph
+neo4j==5.20.0
+networkx==3.3
+
+# Audio processing
+librosa==0.10.2
+soundfile==0.12.1
+pydub==0.25.1
+webrtcvad==2.0.10
+
+# Integrations
+google-auth==2.29.0
+google-auth-oauthlib==1.2.0
+google-api-python-client==2.130.0
+msal==1.28.0
+
+# Observability
+opentelemetry-api==1.24.0
+opentelemetry-sdk==1.24.0
+opentelemetry-instrumentation-fastapi==0.45b0
+opentelemetry-exporter-otlp==1.24.0
+prometheus-client==0.20.0
+prometheus-fastapi-instrumentator==7.0.0
+structlog==24.2.0
+
+# Celery monitoring
+flower==2.0.1
+
+# Websockets
+websockets==12.0
+
+# Utils
+python-dotenv==1.0.1
+tenacity==8.3.0
+pyyaml==6.0.1
+Jinja2==3.1.4
+aiofiles==23.2.1
+pendulum==3.0.0
+fpdf2==2.8.2
