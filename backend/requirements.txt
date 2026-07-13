@@ -3,7 +3,7 @@ fastapi==0.111.0
 uvicorn[standard]==0.30.1
 pydantic==2.7.1
 pydantic-settings==2.3.0
-python-multipart==0.0.9
+python-multipart==0.0.31
 httpx==0.27.0
 
 # Database
@@ -21,21 +21,21 @@ celery==5.4.0
 kombu==5.3.7
 
 # Auth / Security
-python-jose[cryptography]==3.3.0
+python-jose[cryptography]==3.4.0
 passlib[bcrypt]==1.7.4
-cryptography==42.0.7
+cryptography==48.0.1
 
 # AI / ML
 openai==1.30.5
 numpy==1.26.4
 scipy==1.13.0
 faiss-cpu==1.8.0
-torch==2.3.0
+torch==2.12.1
 torchaudio==2.3.0
 speechbrain==1.0.0
 pyannote.audio==3.1.1
 openai-whisper==20231117
-transformers==4.41.2
+transformers==5.5.0
 
 # Graph
 neo4j==5.20.0
@@ -69,10 +69,10 @@ flower==2.0.1
 websockets==12.0
 
 # Utils
-python-dotenv==1.0.1
+python-dotenv==1.2.2
 tenacity==8.3.0
 pyyaml==6.0.1
-Jinja2==3.1.4
+Jinja2==3.1.6
 aiofiles==23.2.1
 pendulum==3.0.0
 fpdf2==2.8.2
